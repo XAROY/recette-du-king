@@ -127,6 +127,23 @@ h2 {
   font-style: italic;
 }
 
+.doubler-ingredients {
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+
+  color: $bar_haut;
+  background-color: $fond_pale;
+  border: 1px solid $Or;
+  border-radius: 6px;
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.doubler-ingredients:hover {
+  background-color: darken($fond_pale, 5%);
+}
+
 
 /* =========================================================
    MOBILE

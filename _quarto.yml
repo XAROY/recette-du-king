@@ -35,5 +35,6 @@ format:
       - theme.scss
     toc: false
     page-layout: full
+    include-after-body: _includes/doubler-ingredients.html
 
 editor: visual

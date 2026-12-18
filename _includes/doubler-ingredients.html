@@ -1,0 +1,140 @@
+<script>
+(() => {
+  const amountPattern = /^(\s*)(?:(\d+)\s+)?(\d+\/\d+|\d+(?:[.,]\d+)?)(?=\s|$)/;
+
+  function parseAmount(text) {
+    const match = text.match(amountPattern);
+    if (!match) return null;
+
+    let numerator;
+    let denominator;
+
+    if (match[3].includes("/")) {
+      const parts = match[3].split("/");
+      numerator = Number(parts[0]);
+      denominator = Number(parts[1]);
+      if (denominator === 0) return null;
+      if (match[2]) numerator += Number(match[2]) * denominator;
+    } else {
+      const decimal = match[3].replace(",", ".").split(".");
+      const decimalPlaces = decimal.length > 1 ? decimal[1].length : 0;
+      denominator = 10 ** decimalPlaces;
+      numerator = Number(decimal[0]) * denominator + Number(decimal[1] || 0);
+      if (match[2]) numerator += Number(match[2]) * denominator;
+    }
+
+    return {
+      prefix: match[0],
+      leadingSpace: match[1],
+      numerator,
+      denominator
+    };
+  }
+
+  function greatestCommonDivisor(a, b) {
+    while (b !== 0) {
+      [a, b] = [b, a % b];
+    }
+    return a;
+  }
+
+  function formatAmount(numerator, denominator) {
+    numerator *= 2;
+    const whole = Math.floor(numerator / denominator);
+    let remainder = numerator % denominator;
+
+    if (remainder === 0) return String(whole);
+
+    const divisor = greatestCommonDivisor(remainder, denominator);
+    remainder /= divisor;
+    denominator /= divisor;
+
+    return `${whole ? `${whole} ` : ""}${remainder}/${denominator}`;
+  }
+
+  function pluralizeMeasuredNoun(text, amountText, count) {
+    if (count <= 1) return text;
+
+    const remainder = text.slice(amountText.length);
+    const match = remainder.match(/^(\s+)(tasse|oeuf|œuf|poitrine|pincée)\b/i);
+    if (!match) return text;
+
+    const plural = {
+      tasse: "tasses",
+      oeuf: "oeufs",
+      "œuf": "œufs",
+      poitrine: "poitrines",
+      pincée: "pincées"
+    }[match[2].toLocaleLowerCase()];
+    if (!plural) return text;
+
+    return `${text.slice(0, amountText.length)}${match[1]}${plural}${remainder.slice(match[0].length)}`;
+  }
+
+  function ingredientTextNodes(item) {
+    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let node;
+
+    while ((node = walker.nextNode())) {
+      if (parseAmount(node.nodeValue)) {
+        nodes.push({ node, original: node.nodeValue });
+        break;
+      }
+    }
+
+    return nodes;
+  }
+
+  function addDoublingButton(heading) {
+    const items = [];
+    let element = heading.nextElementSibling;
+
+    while (element && !(element.matches("h1") && element.textContent.trim().toLocaleLowerCase() === "préparation")) {
+      items.push(...element.querySelectorAll("li"));
+      element = element.nextElementSibling;
+    }
+
+    const quantities = items.flatMap(ingredientTextNodes);
+    if (quantities.length === 0) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "doubler-ingredients";
+    button.textContent = "Doubler les quantités";
+    button.setAttribute("aria-pressed", "false");
+    heading.insertAdjacentElement("afterend", button);
+
+    button.addEventListener("click", () => {
+      const doubled = button.getAttribute("aria-pressed") !== "true";
+
+      for (const { node, original } of quantities) {
+        const amount = parseAmount(original);
+        if (!amount) continue;
+
+        if (!doubled) {
+          node.nodeValue = original;
+          continue;
+        }
+
+        const replacement = `${amount.leadingSpace}${formatAmount(amount.numerator, amount.denominator)}`;
+        const updated = original.replace(amount.prefix, replacement);
+        node.nodeValue = pluralizeMeasuredNoun(
+          updated,
+          replacement,
+          amount.numerator * 2 / amount.denominator
+        );
+      }
+
+      button.setAttribute("aria-pressed", String(doubled));
+      button.textContent = doubled ? "Afficher les quantités originales" : "Doubler les quantités";
+    });
+  }
+
+  for (const heading of document.querySelectorAll("h1")) {
+    if (heading.textContent.trim().toLocaleLowerCase() === "ingrédients") {
+      addDoublingButton(heading);
+    }
+  }
+})();
+</script>
