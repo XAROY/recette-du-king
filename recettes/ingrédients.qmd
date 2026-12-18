@@ -1,0 +1,13 @@
+---
+title: "Ingrédients"
+date: "2026-01-01"
+listing:
+  contents: ingredients
+  sort: title
+  type: grid
+  filter-ui: true
+  categories: true
+  fields: [image, title]
+---
+
+# Ingrédients

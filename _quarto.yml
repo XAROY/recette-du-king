@@ -25,6 +25,9 @@ website:
       - text: Déjeuners
         href: recettes/dejeuners.qmd
 
+      - text: Ingrédients
+        href: recettes/ingrédients.qmd
+
 format:
   html:
     theme:

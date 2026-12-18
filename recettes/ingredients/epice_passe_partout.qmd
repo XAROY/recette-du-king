@@ -1,0 +1,28 @@
+---
+title: "Épice passe-partout"
+author: "Xavier Roy"
+description: "⏱️ Cuisson : --"
+image: ../../image/LesRecetteduRoy.png
+categories:
+  - Ingrédients
+  - Épice
+title-block: false
+date: "2026-12-18"
+---
+
+<!-- {{< recette >}} est utilisé pour créer l'entête de la page image gauche et infos droite -->
+{{< recette >}}
+
+# Ingrédients
+
+* 2 c. à soupe de paprika
+* 1 1/2 c. à thé de sel d'ail
+* 1 1/2 c. à thé de sel de céleri
+* 1/2 c. à thé de sel d'oignon
+* 1 pincée de moutarde en poudre
+* 2 pincées de poivre
+
+# Préparation
+
+1. Mélanger les épices.
+2. Utiliser sur des pommes de terre au four, du poisson, du brocoli au four, etc.
